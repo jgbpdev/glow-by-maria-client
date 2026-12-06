@@ -88,7 +88,7 @@ export default function AdminProducts() {
           product={editing === 'new' ? null : editing}
           categories={categories.data ?? []}
           onClose={() => setEditing(null)}
-          onSaved={() => { setEditing(null); products.reload(); }}
+          onSaved={() => { setEditing(null); products.reload(); categories.reload(); }}
         />
       )}
       <CategoriesModal open={catsOpen} categories={categories.data ?? []} onClose={() => setCatsOpen(false)} onChanged={() => { categories.reload(); products.reload(); }} />
@@ -96,13 +96,16 @@ export default function AdminProducts() {
   );
 }
 
+const NEW_CATEGORY = '__new__';
+
 function ProductForm({ product, categories, onClose, onSaved }: { product: Product | null; categories: Category[]; onClose: () => void; onSaved: () => void }) {
   const { toast } = useStore();
   const [f, setF] = useState<Form>(product ? toForm(product) : empty);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const set = (k: keyof Form) => (e: { target: { value: string } }) => setF((x) => ({ ...x, [k]: e.target.value }));
+  const [newCategory, setNewCategory] = useState('');
+  const set =(k: keyof Form) => (e: { target: { value: string } }) => setF((x) => ({ ...x, [k]: e.target.value }));
   const flag = (k: 'featured' | 'bestseller' | 'active') => (e: { target: { checked: boolean } }) => setF((x) => ({ ...x, [k]: e.target.checked }));
 
   const upload = async (file: File) => {
@@ -120,7 +123,17 @@ function ProductForm({ product, categories, onClose, onSaved }: { product: Produ
     setError('');
     setBusy(true);
     try {
-      const body = { ...f, categoryId: f.categoryId ? Number(f.categoryId) : null, salePrice: f.salePrice === '' ? null : f.salePrice };
+      let categoryId: number | null = f.categoryId && f.categoryId !== NEW_CATEGORY ? Number(f.categoryId) : null;
+      if (f.categoryId === NEW_CATEGORY) {
+        // reuse an existing category with the same name, otherwise create it
+        const name = newCategory.trim();
+        const existing = categories.find((c) => c.name.toLowerCase() === name.toLowerCase());
+        categoryId = existing
+          ? existing.id
+          : (await api<Category>('/api/admin/categories', { method: 'POST', body: { name, sortOrder: categories.length } })).id;
+        setF((x) => ({ ...x, categoryId: String(categoryId) }));
+      }
+      const body = { ...f, categoryId, salePrice: f.salePrice === '' ? null : f.salePrice };
       await api(product ? `/api/admin/products/${product.id}` : '/api/admin/products', { method: product ? 'PUT' : 'POST', body });
       toast(product ? 'Product updated' : 'Product created');
       onSaved();
@@ -152,7 +165,12 @@ function ProductForm({ product, categories, onClose, onSaved }: { product: Produ
                 <select id="p-cat" value={f.categoryId} onChange={set('categoryId')}>
                   <option value="">— None —</option>
                   {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  <option value={NEW_CATEGORY}>+ Add new category…</option>
                 </select>
+                {f.categoryId === NEW_CATEGORY && (
+                  <input aria-label="New category name" className="mt-2" required autoFocus maxLength={80} placeholder="Type the new category name"
+                    value={newCategory} onChange={(e) => setNewCategory(e.target.value)} />
+                )}
               </div>
               <div><label htmlFor="p-size">Size</label><input id="p-size" placeholder="e.g. 30 ml" value={f.size} onChange={set('size')} /></div>
             </div>
