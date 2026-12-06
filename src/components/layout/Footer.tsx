@@ -69,19 +69,27 @@ export function Footer() {
         </div>
       </footer>
 
-      {/* floating buttons */}
-      {wa && (
-        <a href={waLink(s?.whatsapp, 'Hi Glow by Maria! I want to order:')} target="_blank" rel="noopener" aria-label="Order on WhatsApp"
-          className="fixed bottom-24 left-6 z-[60] grid size-14 place-items-center rounded-full bg-[#25d366] text-white shadow-lift transition hover:scale-110">
-          <Icon name="whatsapp" className="size-7" />
-        </a>
-      )}
-      {s?.instagram && (
-        <a href={s.instagram} target="_blank" rel="noopener" aria-label="Instagram"
-          className="fixed bottom-6 left-6 z-[60] grid size-14 place-items-center rounded-full text-white shadow-lift transition hover:scale-110 bg-[radial-gradient(circle_at_30%_107%,#fdf497_0%,#fd5949_45%,#d6249f_60%,#285AEB_90%)]">
-          <Icon name="instagram" className="size-6" />
-        </a>
-      )}
+      {/* floating buttons – stacked, so any missing link leaves no gap */}
+      <div className="fixed bottom-6 left-6 z-[60] flex flex-col gap-4">
+        {wa && (
+          <a href={waLink(s?.whatsapp, 'Hi Glow by Maria! I want to order:')} target="_blank" rel="noopener" aria-label="Order on WhatsApp"
+            className="grid size-14 place-items-center rounded-full bg-[#25d366] text-white shadow-lift transition hover:scale-110">
+            <Icon name="whatsapp" className="size-7" />
+          </a>
+        )}
+        {s?.instagram && (
+          <a href={s.instagram} target="_blank" rel="noopener" aria-label="Instagram"
+            className="grid size-14 place-items-center rounded-full text-white shadow-lift transition hover:scale-110 bg-[radial-gradient(circle_at_30%_107%,#fdf497_0%,#fd5949_45%,#d6249f_60%,#285AEB_90%)]">
+            <Icon name="instagram" className="size-6" />
+          </a>
+        )}
+        {s?.facebook && (
+          <a href={s.facebook} target="_blank" rel="noopener" aria-label="Facebook"
+            className="grid size-14 place-items-center rounded-full bg-[#1877f2] text-white shadow-lift transition hover:scale-110">
+            <Icon name="facebook" className="size-6" />
+          </a>
+        )}
+      </div>
     </>
   );
 }
